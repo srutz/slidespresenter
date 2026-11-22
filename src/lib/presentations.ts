@@ -124,7 +124,8 @@ function mergeSameTitle(nodes: TocNode[]): TocNode[] {
 }
 
 // "2.1 React Einführung / Überblick" -> number "2.1", chapter, rest
-const CHAPTER_RE = /^(\d+(?:\.\d+)?)\s+(.+?)\s+\/\s+(.+)$/;
+// "21.7.1 Next.js / Rendering / CSR" -> three-part number adds a subchapter
+const CHAPTER_RE = /^(\d+(?:\.\d+){0,2})\s+(.+?)\s+\/\s+(.+)$/;
 // unnumbered: "React Patterns / P1 - Foo" -> chapter, rest
 const TOPIC_RE = /^(.+?)\s+\/\s+(.+)$/;
 
@@ -140,21 +141,40 @@ function groupChapters(nodes: TocNode[]): TocNode[] {
 	for (const n of nodes) {
 		const m = n.title.match(CHAPTER_RE);
 		if (m) {
-			const key = `${m[1].split(".")[0]} ${m[2]}`;
-			const item = { ...n, title: `${m[1]} ${m[3]}` };
-			const group = numbered.get(key);
-			if (group) group.children.push(item);
-			else {
-				const g: TocNode = {
+			const parts = m[1].split(".");
+			const key = `${parts[0]} ${m[2]}`;
+			const rest = m[3].split(/\s+\/\s+/);
+			// "<a.b.c> <Chap> / <Sub> / <Title>" nests below "<a.b> <Sub>"
+			const sub = parts.length === 3 && rest.length > 1 ? rest[0] : null;
+			const item = { ...n, title: `${m[1]} ${rest[rest.length - 1]}` };
+			let group = numbered.get(key);
+			if (!group) {
+				group = {
 					title: key,
 					slide: n.slide,
 					level: 0,
-					children: [item],
+					children: [],
 					synthetic: true,
 				};
-				numbered.set(key, g);
-				out.push(g);
+				numbered.set(key, group);
+				out.push(group);
 			}
+			if (sub) {
+				const subKey = `${key}|${parts[1]} ${sub}`;
+				let g = numbered.get(subKey);
+				if (!g) {
+					g = {
+						title: `${parts[0]}.${parts[1]} ${sub}`,
+						slide: n.slide,
+						level: 0,
+						children: [],
+						synthetic: true,
+					};
+					numbered.set(subKey, g);
+					group.children.push(g);
+				}
+				g.children.push(item);
+			} else group.children.push(item);
 			continue;
 		}
 		const t = n.title.match(TOPIC_RE);
