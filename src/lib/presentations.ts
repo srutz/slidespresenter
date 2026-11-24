@@ -197,3 +197,9 @@ function groupChapters(nodes: TocNode[]): TocNode[] {
 	}
 	return out;
 }
+
+/** A slide whose first heading starts with "Agenda". */
+export function isAgendaSlide(slide: string): boolean {
+	const m = slide.match(/^#{1,6}\s+(.+)$/m);
+	return !!m && /^agenda\b/i.test(m[1].trim());
+}

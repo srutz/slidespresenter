@@ -27,6 +27,7 @@ import {
 } from "@/lib/presentations";
 import { ChromeAutoHide } from "./components/app/ChromeAutoHide";
 import { FullscreenToggle } from "./components/app/FullscreenToggle";
+import { PdfExport } from "./components/app/PdfExport";
 import { PresentationViewer } from "./components/app/PresentationViewer";
 import { SettingsDialog } from "./components/app/SettingsDialog";
 import { SlideBreadcrumb } from "./components/app/SlideBreadcrumb";
@@ -81,6 +82,7 @@ function RootLayout() {
 						/>
 					)}
 					<div className="ml-auto flex items-center">
+						{presentation && <PdfExport id={presentation.id} slides={slides} />}
 						<FullscreenToggle />
 						<Button
 							variant="ghost"

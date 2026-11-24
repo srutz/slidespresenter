@@ -343,3 +343,32 @@ html[data-chrome-hidden] [data-slot="sidebar"] {
 html[data-chrome-hidden] {
 	cursor: none;
 }
+
+/* PDF export: only #print-root is visible while printing */
+#print-root {
+	display: none;
+}
+@page {
+	size: A4 landscape;
+	margin: 10mm;
+}
+@media print {
+	html[data-printing] body > *:not(#print-root) {
+		display: none !important;
+	}
+	html[data-printing] #print-root {
+		display: block;
+	}
+	.print-slide {
+		break-after: page;
+		break-inside: auto;
+		box-shadow: none;
+		padding: 0;
+	}
+	.print-slide:last-child {
+		break-after: auto;
+	}
+	.print-slide pre {
+		white-space: pre-wrap;
+	}
+}
