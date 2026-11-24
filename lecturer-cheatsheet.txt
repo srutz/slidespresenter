@@ -268,7 +268,7 @@ Lösung". Hausaufgabe: Todo/Posts-Liste mit fetch + 4 Zuständen.
   useState kopieren.
 Live-Coding: Liste + Detail + "Hinzufügen" mit Mutation, DevTools zeigen.
 
-[10:45-11:30] K10 Routing mit React Router (14 Folien)
+[10:45-11:30] K10 Routing mit React Router (21 Folien, ab 10.15 Zusatz + TanStack Router)
 ---------------------------------------------------------------------
 - SPA-Routing: URL <-> Komponente, kein Server-Roundtrip.
 - createBrowserRouter/RouterProvider (Data Router).
