@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 export type Presentation = {
 	/** directory name below public/ */
 	id: string;
-	/** slide file names, in order */
+	/** slide files relative to public/, in order, optionally "#<slides>" */
 	slides: string[];
 };
 
@@ -39,6 +39,40 @@ export function splitSlides(markdown: string): string[] {
 	return slides;
 }
 
+/** "1-3,5" -> 0-based indices; keeps those of `slides` (all if empty). */
+export function selectSlides(slides: string[], sel?: string): string[] {
+	if (!sel) return slides;
+	const keep = new Set<number>();
+	for (const part of sel.split(",")) {
+		const [a, b = a] = part.split("-").map((n) => Number(n.trim()));
+		for (let i = a; i <= b; i++) keep.add(i - 1);
+	}
+	return slides.filter((_, i) => keep.has(i));
+}
+
+/** Makes relative image URLs absolute against the file's directory. */
+export function rebaseUrls(markdown: string, dir: string): string {
+	const base = `/${dir.split("/").map(encodeURIComponent).join("/")}/`;
+	const fix = (u: string) =>
+		/^([a-z]+:|\/|#)/i.test(u) ? u : base + u.replace(/^\.\//, "");
+	let fence: string | null = null;
+	return markdown
+		.split("\n")
+		.map((line) => {
+			const m = line.match(/^\s*(```+|~~~+)/);
+			if (m) {
+				if (!fence) fence = m[1][0];
+				else if (m[1][0] === fence) fence = null;
+				return line;
+			}
+			if (fence) return line;
+			return line
+				.replace(/(!\[[^\]]*\]\(\s*)([^)\s]+)/g, (_, pre, u) => pre + fix(u))
+				.replace(/(<img\b[^>]*\bsrc=["'])([^"']+)/gi, (_, pre, u) => pre + fix(u));
+		})
+		.join("\n");
+}
+
 /** Loads all files of a presentation and returns its slides in order. */
 export function useSlides(p: Presentation | null) {
 	const [loaded, setLoaded] = useState<{ id: string; slides: string[] } | null>(
@@ -49,13 +83,16 @@ export function useSlides(p: Presentation | null) {
 		if (!p) return;
 		let cancelled = false;
 		Promise.all(
-			p.slides.map((file) =>
-				fetch(`/${encodeURIComponent(p.id)}/${encodeURIComponent(file)}`)
-					.then((r) => (r.ok ? r.text() : `**Error loading ${file}**`))
-					.catch(() => `**Error loading ${file}**`),
-			),
-		).then((texts) => {
-			if (!cancelled) setLoaded({ id: p.id, slides: texts.flatMap(splitSlides) });
+			p.slides.map((entry) => {
+				const [file, sel] = entry.split("#");
+				const dir = file.slice(0, file.lastIndexOf("/"));
+				return fetch(`/${file.split("/").map(encodeURIComponent).join("/")}`)
+					.then((r) => (r.ok ? r.text() : Promise.reject()))
+					.then((t) => selectSlides(splitSlides(rebaseUrls(t, dir)), sel))
+					.catch(() => [`**Error loading ${file}**`]);
+			}),
+		).then((parts) => {
+			if (!cancelled) setLoaded({ id: p.id, slides: parts.flat() });
 		});
 		return () => {
 			cancelled = true;
