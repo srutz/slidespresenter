@@ -1,4 +1,4 @@
-# Tag 1 – React-Grundlagen aus Angular-Sicht
+# Tag 1 – React-Grundlagen
 
 - Von Angular zu React: Denkmodell und Konzept-Mapping
 - Einordnung: React, Vue und Angular
