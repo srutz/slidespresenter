@@ -13,4 +13,4 @@ Denkmodell und Konzept-Mapping, Einordnung im Framework-Vergleich, Setup mit Vit
 TanStack Query (Queries, Mutations, Caching, Invalidierung, Optimistic Updates), TanStack Router (Layouts, typisierte Params, Guards, Loader, 404, Code Splitting), TanStack Form und Zod, neuere React-APIs
 
 ## Tag 3 – State, Tabellen, Architektur und Testing
-Zustand, TanStack Table (inkl. Virtualisierung), Architektur I (Struktur, Routen, State, Formulare, Liste → Detail → Bearbeiten, Berechtigungen, Fehler), Architektur II (API-Schicht, Auth, Codegen, Realtime, i18n, UI, Hooks, TanStack Start), Testing (Vitest, RTL, MSW, Playwright), Abschluss
+Zustand, TanStack Table (inkl. Virtualisierung), Architektur I (Struktur, Routen, State, Formulare, Liste → Detail → Bearbeiten, Berechtigungen, Fehler), Architektur II (API-Schicht, Auth, Codegen, Realtime, i18n, UI, Hooks, TanStack Start), Architektur III (Deployment-Szenarien, Prefetching, SSG, Build-/Lint-/Testzeiten, Monorepo mit npm workspaces und Nx), Testing (Vitest, RTL, MSW, Playwright), Abschluss
